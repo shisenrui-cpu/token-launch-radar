@@ -1,0 +1,41 @@
+# Strategy: Token Launch Radar
+
+## The contest
+
+"Build the best token launch radar" (token-radar-01). The judge is an AI model that reads each entry's dossier — three screenshots and the dashboard's source — and picks the better radar in pairwise games. The prize is $1,325 in USDC: 1st $1,000, 2nd–5th $50, 6th–10th $25. Entries close 2026-12-14 10:00 UTC; results 2026-12-28.
+
+The judge's criteria, in order:
+
+1. A working radar: the board covers every protocol on the snapshot's watchlist, ranks the pre-token ones by an implied value it states, and the screenshots and the code agree.
+2. The value model: the implied value follows from the snapshot's own figures — the protocol's TVL, its seven-day growth and how long it has run with no token — and not from a hardcoded list of names; the board separates protocols whose token already trades from those still to come.
+3. Farm plans: each protocol's plan gives concrete steps with what they cost and how long they take, not slogans.
+4. The dashboard as a page: sortable and filterable, readable at a glance, with a detail view for each protocol.
+5. It looks made: a chosen palette, consistent spacing, type that reads, not a framework pasted wholesale.
+
+## Where the kit starter loses
+
+The kit's starter is a working entry, but it is an ordinary one:
+
+- Its base multiple is a single hard-coded constant (0.25) for every protocol. That is the opposite of what criterion 2 asks for.
+- Its early radar takes the 160 pre-token protocols below the floor by raw TVL, so a large flat protocol beats a smaller fast-growing one.
+- Its farm plans are mostly boilerplate: five of the six steps are identical for every protocol, with only the main action varying by category.
+
+## What this entry does differently
+
+1. **A model derived from the snapshot.** The base multiple is the median market-cap-to-TVL ratio of the snapshot's own token protocols in the same category (three or more peers, else the global median of 0.2138), clamped to [0.02, 2.5]. It is computed at run time from the sealed input. The dashboard states the multiple for every row and lists the per-category benchmarks, so the judge can see the model is the snapshot's own arithmetic, not a list of names. Growth and maturity use the starter's shapes (clamped 7-day change, age capped at three years) because they are the two other figures the judge names.
+2. **Early rows chosen by implied value.** The 160 protocols below the floor are the strongest by the model's own score, not by raw TVL. That is the radar's job: finding the early launches.
+3. **Farm plans that are protocol-specific.** Six steps each, with real costs (capital by TVL tier, gas by chain) and real times. Seventeen category playbooks (Risk Curators, Onchain Capital Allocator, Basis Trading, Lending, Chain, Yield, Restaking, Dexs, CeDeFi, RWA, Bridge, Staking, Perpetual/Derivatives, Prediction, Stablecoin, Insurance) plus a generic fallback, and a second, different action per protocol so the plan is not one action repeated. Every step is 20–600 characters and carries a cost and a time.
+4. **The page and the board agree, visibly.** The detail view recomputes the row from its raw figures (TVL, 7-day change, age, category multiple) at full precision and prints whether it matches the board's number. An earlier version multiplied the rounded display multipliers back and drifted by ~$10k on a $465M row; the recompute now derives the multipliers from the raw inputs, so the check reads "一致" on every row.
+5. **A dashboard that looks made.** Dark navy with an amber accent, consistent spacing, sortable and filterable, with a detail dialog, a live-token view, and a model panel that states the formula and the benchmarks.
+
+## Verification
+
+- 200 rows, watchlist 40/40 covered, ranks 1–200, implied values strictly non-increasing, no two rows sharing one value, all 1,200 farm steps within 20–600 characters.
+- Two runs write byte-identical `board.json`, `data.js` and `dossier.json`.
+- Dossier 734,503 bytes (cap 1.5 MiB); its text is 30,104 bytes (cap 65,536), so the judge reads the whole dashboard source; three screenshots, each under 512 KiB.
+- The dashboard was rendered in headless Chromium and the three screenshots were inspected: the board, a detail view (Steakhouse Financial, rank 1) and a filtered view (RWA, 15 rows).
+
+## Risks
+
+- The judge is pairwise and the field is unknown; the house dashboards are fixed references. The entry's edge is the model and the farm plans, which are the two criteria the starter is weakest on.
+- The top of the board is dominated by Risk Curators and Onchain Capital Allocators, because they hold the largest TVLs and their categories have fewer than three token peers, so they take the global multiple. That is the model's honest output, and the dashboard states it.

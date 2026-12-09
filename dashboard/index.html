@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1>Token Radar</h1>
+      <p class="tagline">What a protocol's token would be worth — before it exists.</p>
+    </div>
+  </div>
+  <dl class="meta">
+    <div><dt>Snapshot</dt><dd id="meta-asof">—</dd></div>
+    <div><dt>Model</dt><dd id="meta-model">—</dd></div>
+    <div><dt>Source</dt><dd>DefiLlama public protocols snapshot</dd></div>
+  </dl>
+</header>
+
+<main>
+  <section class="intro" aria-label="How to read this board">
+    <p>The watchlist is a floor, not a ceiling. It holds the 40 protocols with at least $50M of TVL
+    that record no token and are not a wrapped, staked or bridged product of one that trades.
+    Every one of them is ranked below. The <strong>early radar</strong> adds the 160 pre-token
+    protocols <em>below</em> that floor with the highest implied value — the launches this radar
+    exists to find early.
+    Protocols whose token already trades are listed separately at the bottom: they anchor the
+    model, they are not ranked.</p>
+  </section>
+
+  <section class="stats" aria-label="Coverage facts">
+    <article class="stat"><span class="stat-num" id="stat-watchlist">—</span><span class="stat-label">watchlist protocols ranked</span></article>
+    <article class="stat"><span class="stat-num" id="stat-board">—</span><span class="stat-label">ranked rows on the board</span></article>
+    <article class="stat"><span class="stat-num" id="stat-early">—</span><span class="stat-label">early-radar rows below the floor</span></article>
+    <article class="stat"><span class="stat-num" id="stat-live">—</span><span class="stat-label">live-token protocols listed</span></article>
+  </section>
+
+  <section class="controls" aria-label="Board controls">
+    <label class="search">
+      <span class="visually-hidden">Search protocols</span>
+      <input id="q" type="search" placeholder="Search name, category or chain…" autocomplete="off">
+    </label>
+    <label class="category">
+      <span class="visually-hidden">Filter by category</span>
+      <select id="category">
+        <option value="all">All categories</option>
+      </select>
+    </label>
+    <div class="tabs" role="tablist" aria-label="Board view">
+      <button id="tab-pre" class="tab active" role="tab" aria-selected="true">Pre-token</button>
+      <button id="tab-live" class="tab" role="tab" aria-selected="false">Live token</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </section>
+
+  <section class="board-wrap" id="board-wrap" aria-label="Ranked board">
+    <table id="board-table">
+      <thead>
+        <tr>
+          <th><button class="sort" data-sort="rank" data-dir="1">Rank</button></th>
+          <th><button class="sort" data-sort="name" data-dir="1">Protocol</button></th>
+          <th><button class="sort" data-sort="tvl_usd" data-dir="-1">TVL</button></th>
+          <th><button class="sort" data-sort="change_7d" data-dir="-1">7d</button></th>
+          <th><button class="sort" data-sort="age_days" data-dir="-1">Age</button></th>
+          <th><button class="sort" data-sort="implied_value_usd" data-dir="-1">Implied value</button></th>
+          <th>Token</th>
+        </tr>
+      </thead>
+      <tbody id="board-body"></tbody>
+    </table>
+    <p class="empty" id="board-empty" hidden>No protocol matches this filter.</p>
+  </section>
+
+  <section class="board-wrap" id="live-wrap" aria-label="Live-token protocols" hidden>
+    <table id="live-table">
+      <thead>
+        <tr>
+          <th><button class="sort" data-sort="name" data-dir="1">Protocol</button></th>
+          <th><button class="sort" data-sort="tvl_usd" data-dir="-1">TVL</button></th>
+          <th><button class="sort" data-sort="mcap_usd" data-dir="-1">Market cap</button></th>
+          <th><button class="sort" data-sort="change_7d" data-dir="-1">7d</button></th>
+          <th>Token</th>
+        </tr>
+      </thead>
+      <tbody id="live-body"></tbody>
+    </table>
+    <p class="empty" id="live-empty" hidden>No live-token protocol matches this filter.</p>
+  </section>
+
+  <section class="model" id="model" aria-label="How the value is modelled">
+    <h2>How the implied value is modelled</h2>
+    <p class="formula">implied value = TVL × category multiple × growth multiplier × maturity multiplier</p>
+    <ul>
+      <li><strong>Category multiple.</strong> For each category, the median market-cap-to-TVL ratio of the
+      protocols in the same snapshot that already have a token. A category with fewer than 3 such
+      protocols falls back to the global median (shown below as the fallback). No name is
+      hard-coded: the multiples are computed from the snapshot itself, and the same formula ranks
+      every protocol.</li>
+      <li><strong>Growth multiplier.</strong> The protocol's 7-day TVL change, clamped to the model's floor
+      and cap, then weighted: 1 + clamped change × growth weight. A protocol growing fast is worth
+      more than the same TVL standing still.</li>
+      <li><strong>Maturity multiplier.</strong> Age is the number of days since the protocol was first listed
+      with no token — days of track record without launching one. The multiplier rises from the
+      floor toward the ceiling over the model's maturity window, so a long-running pre-token
+      protocol scores higher than a newcomer of the same size.</li>
+      <li><strong>Pre-token vs live.</strong> The board ranks only protocols that record no token. Protocols
+      whose token already trades are listed separately and anchor the category multiples above;
+      they never take a rank.</li>
+    </ul>
+    <h3>Category multiples used</h3>
+    <p class="note" id="multiples-note">Multiples are medians from this snapshot.</p>
+    <table class="multiples">
+      <thead><tr><th>Category</th><th>Multiple</th></tr></thead>
+      <tbody id="multiples-body"></tbody>
+    </table>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" id="modal-backdrop"></div>
+  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="detail-name">
+    <button class="modal-close" id="modal-close" aria-label="Close detail">×</button>
+    <h2 id="detail-name">—</h2>
+    <p class="detail-sub" id="detail-sub">—</p>
+    <h3>Model breakdown</h3>
+    <table class="breakdown">
+      <tbody id="breakdown-body"></tbody>
+    </table>
+    <p class="recheck" id="recheck">—</p>
+    <h3>How to farm it</h3>
+    <ol class="farm" id="farm-list"></ol>
+  </section>
+</div>
+
+<footer>
+  <p>Token Radar ranks pre-token protocols by implied value from a single sealed snapshot.
+  Implied value is the board's own claim about what a token would be worth if the protocol's
+  record stayed as it is — not a prediction that a token will be issued, or when.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

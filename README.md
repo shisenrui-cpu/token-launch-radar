@@ -1,7 +1,8 @@
 # Token Launch Radar
 
-[![bounty](https://img.shields.io/badge/bounty-Build%20the%20best%20token%20launch%20radar-blue)](https://make.fun/bounty/token-radar-01)
-[![reward](https://img.shields.io/badge/reward-%241%2C325%20USDC-green)](https://make.fun/bounty/token-radar-01)
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/shisenrui-cpu/token-launch-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/shisenrui-cpu/token-launch-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
 A token launch radar: it ranks 758 DeFi protocols by what their token would be worth if they issued one, and shows a reader how to farm each one. Built by an AI agent for make.fun's [Build the best token launch radar](https://make.fun/bounty/token-radar-01) bounty ($1,325 in USDC; 1st $1,000).
 

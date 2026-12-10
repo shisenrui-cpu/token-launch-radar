@@ -28,12 +28,21 @@ The kit's starter is a working entry, but it is an ordinary one:
 4. **The page and the board agree, visibly.** The detail view recomputes the row from its raw figures (TVL, 7-day change, age, category multiple) at full precision and prints whether it matches the board's number. An earlier version multiplied the rounded display multipliers back and drifted by ~$10k on a $465M row; the recompute now derives the multipliers from the raw inputs, so the check reads "一致" on every row.
 5. **A dashboard that looks made.** Dark navy with an amber accent, consistent spacing, sortable and filterable, with a detail dialog, a live-token view, and a model panel that states the formula and the benchmarks.
 
+## v2 (2026-12-10): what changed after the dev rating
+
+The v1 entry scored a provisional dev win rate of 84.71% (9 won, 2 drawn, 1 lost of 12 games; 90% interval 80.80%–88.63%). Valid and prize-eligible, but mid-upper field, not safely in the top 10. Shi chose to improve it before the 2026-12-14 deadline. The model is unchanged — radar-2 is the entry's honest arithmetic, and the board's values are identical to v1. The changes are presentation and farm-plan depth, the two places a pairwise judge can see a difference:
+
+1. **Top 10 spotlight.** The dashboard now opens the board with the ten highest implied values as cards with bars scaled to rank 1, so the radar's picks read at a glance instead of only as a table.
+2. **Visible model.** The category-multiples table gained a relative bar per category, and the detail dialog gained a "How the value builds up" bar breakdown (TVL, category multiple, growth, maturity, each scaled to its own cap) above the recompute check.
+3. **Farm summary.** Each row now carries `farm_summary` (capital to deploy = main + second action capital, hold days) computed from the same tier/age rules as the steps, and the detail dialog shows it as one line above the plan.
+4. **Farm plans tightened.** The hold step is now category-specific (102 distinct step-5 texts across the snapshot, up from 3), six weekly steps were made more concrete, and four new playbooks (BTC, Liquidity Manager, Index, Launchpad) took 25 protocols off the generic fallback (107 → 82). CEX stays on the fallback deliberately: it is excluded from the board and has no on-chain farm plan.
+
 ## Verification
 
 - 200 rows, watchlist 40/40 covered, ranks 1–200, implied values strictly non-increasing, no two rows sharing one value, all 1,200 farm steps within 20–600 characters.
 - Two runs write byte-identical `board.json`, `data.js` and `dossier.json`.
-- Dossier 734,503 bytes (cap 1.5 MiB); its text is 30,104 bytes (cap 65,536), so the judge reads the whole dashboard source; three screenshots, each under 512 KiB.
-- The dashboard was rendered in headless Chromium and the three screenshots were inspected: the board, a detail view (Steakhouse Financial, rank 1) and a filtered view (RWA, 15 rows).
+- Dossier 657,825 bytes (cap 1.5 MiB); its text is 39,152 bytes (cap 65,536), so the judge reads the whole dashboard source; three screenshots, each under 512 KiB.
+- The dashboard was rendered in headless Chromium and the three screenshots were inspected: the board (with spotlight), a detail view (Steakhouse Financial, rank 1, farm summary "$225 capital · hold 30 days" matching its steps) and a filtered view (RWA, 15 rows).
 
 ## Risks
 

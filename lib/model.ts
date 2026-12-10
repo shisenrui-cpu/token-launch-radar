@@ -19,7 +19,8 @@
 //   maturity   = 0.6 + min(age_days, 1095) / 1095 x 0.4   (age_days unknown: 365)
 //   implied    = max(1, round(base x growthMult x maturity))
 
-import { farmSteps, stepText } from './farm.ts';
+import { farmSteps, farmSummary, stepText } from './farm.ts';
+import type { FarmSummary } from './farm.ts';
 
 /** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */
 export interface SnapshotProtocol {
@@ -105,6 +106,7 @@ export interface BoardRow {
     age_days: number | null;
   };
   farm_steps: string[];
+  farm_summary: FarmSummary;
 }
 
 /** The dashboard's compact view of one row, with the farm plan carried along so the page shows exactly
@@ -125,6 +127,7 @@ export interface RadarRow {
   growth_multiplier: number;
   maturity_multiplier: number;
   farm_steps: string[];
+  farm_summary: FarmSummary;
 }
 
 /** A live-token protocol: it already trades, so the board shows the market's own value, not a model's. */
@@ -322,6 +325,7 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
       age_days: s.age,
     },
     farm_steps: farmSteps(s.p, s.age).map(stepText),
+    farm_summary: farmSummary(s.p, s.age),
   }));
 }
 
@@ -360,6 +364,7 @@ export function radarRow(row: BoardRow): RadarRow {
     growth_multiplier: row.model.growth_multiplier,
     maturity_multiplier: row.model.maturity_multiplier,
     farm_steps: row.farm_steps,
+    farm_summary: row.farm_summary,
   };
 }
 

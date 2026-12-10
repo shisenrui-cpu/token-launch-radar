@@ -14,6 +14,8 @@
   --green: #41d18a;
   --red: #f27070;
   --blue: #6db3ff;
+  --silver: #c7d2e0;
+  --bronze: #cd7f32;
   --radius: 10px;
 }
 * { box-sizing: border-box; }
@@ -25,8 +27,8 @@ body {
   font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 h1, h2, h3 { margin: 0; line-height: 1.25; }
-h2 { font-size: 20px; }
-h3 { font-size: 15px; margin-top: 18px; }
+h2 { font-size: 21px; }
+h3 { font-size: 15px; margin-top: 20px; }
 p { margin: 0; }
 a { color: var(--accent); }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -65,14 +67,42 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 24px 32px; }
 /* Stats */
 .stats {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-  margin: 18px 0 20px;
+  margin: 20px 0 22px;
 }
 .stat {
   background: var(--panel); border: 1px solid var(--line-soft);
   border-radius: var(--radius); padding: 14px 16px;
 }
-.stat-num { display: block; font-size: 26px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat-num { display: block; font-size: 28px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .stat-label { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+
+/* Top 10 spotlight */
+.spotlight {
+  background: var(--panel); border: 1px solid var(--line-soft);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius); padding: 18px 20px 16px; margin-bottom: 22px;
+}
+.spot-sub { color: var(--muted); font-size: 13.5px; margin: 6px 0 14px; }
+.spot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+.spot-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; border-radius: 7px; cursor: pointer;
+}
+.spot-row:hover { background: var(--panel-2); }
+.spot-badge {
+  width: 24px; height: 24px; flex: none; border-radius: 50%;
+  background: var(--panel-2); color: var(--muted);
+  font-size: 12px; font-weight: 700; line-height: 24px; text-align: center;
+}
+.spot-badge.rank-1 { background: var(--accent); color: var(--accent-ink); }
+.spot-badge.rank-2 { background: var(--silver); color: var(--accent-ink); }
+.spot-badge.rank-3 { background: var(--bronze); color: #fff; }
+.spot-id { width: 168px; flex: none; min-width: 0; }
+.spot-name { display: block; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-cat { display: block; font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-bar-wrap { flex: 1; height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.spot-bar-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.spot-val { width: 82px; flex: none; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Controls */
 .controls {
@@ -99,7 +129,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 24px 32px; }
 /* Tables */
 .board-wrap {
   background: var(--panel); border: 1px solid var(--line-soft);
-  border-radius: var(--radius); overflow: hidden; margin-bottom: 22px;
+  border-radius: var(--radius); overflow: hidden; margin-bottom: 24px;
 }
 table { width: 100%; border-collapse: collapse; }
 thead th {
@@ -140,7 +170,7 @@ td.implied { font-weight: 700; color: var(--text); }
 /* Model section */
 .model {
   background: var(--panel); border: 1px solid var(--line-soft);
-  border-radius: var(--radius); padding: 20px 22px; margin-bottom: 8px;
+  border-radius: var(--radius); padding: 22px 22px; margin-bottom: 8px;
 }
 .model .formula {
   margin: 12px 0 6px; padding: 12px 16px; border-radius: 7px;
@@ -152,10 +182,13 @@ td.implied { font-weight: 700; color: var(--text); }
 .model li { margin: 8px 0; }
 .model li strong { color: var(--text); }
 .model .note { color: var(--faint); font-size: 13px; margin: 4px 0 10px; }
-.multiples { max-width: 460px; }
+.multiples { max-width: 680px; }
 .multiples td, .multiples th { padding: 7px 10px; }
 .multiples tbody tr { cursor: default; }
 .multiples tbody tr:hover { background: transparent; }
+.multiples td.bar { width: 42%; }
+.mult-bar-track { height: 7px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.mult-bar-fill { height: 100%; background: var(--accent); border-radius: 4px; }
 
 /* Detail modal */
 .modal { position: fixed; inset: 0; z-index: 50; }
@@ -178,12 +211,27 @@ td.implied { font-weight: 700; color: var(--text); }
 .breakdown td { padding: 8px 10px; }
 .breakdown td:first-child { color: var(--muted); width: 42%; }
 .breakdown td:last-child { font-weight: 600; text-align: right; }
+.factors { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.factors-title { margin-top: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.factor-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; }
+.factor-label { width: 138px; flex: none; color: var(--muted); }
+.factor-track { flex: 1; height: 7px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.factor-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.factor-num { width: 96px; flex: none; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.factor-result { margin-top: 12px; text-align: right; font-size: 14px; }
+.factor-result strong { color: var(--accent); }
+.factor-scale { margin-top: 6px; text-align: right; font-size: 12px; color: var(--faint); }
 .recheck {
-  margin-top: 12px; padding: 10px 14px; border-radius: 7px; font-size: 13.5px;
+  margin-top: 14px; padding: 10px 14px; border-radius: 7px; font-size: 13.5px;
   background: var(--panel-2); border: 1px solid var(--line);
 }
 .recheck.ok { border-color: #1f5c3d; color: var(--green); }
 .recheck.bad { border-color: #6e2b2b; color: var(--red); }
+.farm-summary {
+  margin: 12px 0 4px; padding: 9px 12px; border-radius: 7px;
+  background: var(--panel-2); border-left: 3px solid var(--accent);
+  font-size: 13.5px; font-weight: 650;
+}
 .farm { margin: 10px 0 0; padding-left: 22px; }
 .farm li { margin: 9px 0; color: var(--text); }
 .farm li::marker { color: var(--accent); font-weight: 700; }
@@ -196,4 +244,7 @@ footer { max-width: 1080px; margin: 0 auto; padding: 0 24px 28px; color: var(--f
   .count { margin-left: 0; }
   .board-wrap { overflow-x: auto; }
   table { min-width: 640px; }
+  .spot-grid { grid-template-columns: 1fr; }
+  .factor-label { width: 110px; }
+  .factor-num { width: 78px; }
 }

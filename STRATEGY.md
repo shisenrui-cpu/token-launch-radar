@@ -37,12 +37,18 @@ The v1 entry scored a provisional dev win rate of 84.71% (9 won, 2 drawn, 1 lost
 3. **Farm summary.** Each row now carries `farm_summary` (capital to deploy = main + second action capital, hold days) computed from the same tier/age rules as the steps, and the detail dialog shows it as one line above the plan.
 4. **Farm plans tightened.** The hold step is now category-specific (102 distinct step-5 texts across the snapshot, up from 3), six weekly steps were made more concrete, and four new playbooks (BTC, Liquidity Manager, Index, Launchpad) took 25 protocols off the generic fallback (107 → 82). CEX stays on the fallback deliberately: it is excluded from the board and has no on-chain farm plan.
 
+## v3 (2026-12-12): the screenshots were the problem
+
+v2's dev rating came back 66.56% (5 won, 5 drawn, 2 lost; interval 60.96%–72.16%) — down from v1's 84.71%, intervals not overlapping. The model and board values were unchanged, so the drop had to come from what the judge sees first. Comparing the three screenshots version by version found it: v2's Top 10 spotlight filled the first screen and pushed the 200-row board out of both the board and filtered screenshots (0 rows visible, and the spotlight ignored the RWA filter), and the detail dialog's new bar breakdown lengthened the modal until the recompute check was cut in half and the whole farm plan fell outside the frame. The two things the judge weights most — a working board and concrete farm plans — were no longer visible.
+
+v3 removes the spotlight and the detail bar breakdown, restoring v1's first screens: board top rows visible, filtered rows visible, detail showing breakdown, recompute check and the farm plan's start. It keeps v2's content improvements that cost no screen space: the tightened farm plans, the `farm_summary` line (now visible in the detail screenshot), and the category-multiple bars in the model panel. Model and board values are again identical to v1.
+
 ## Verification
 
 - 200 rows, watchlist 40/40 covered, ranks 1–200, implied values strictly non-increasing, no two rows sharing one value, all 1,200 farm steps within 20–600 characters.
 - Two runs write byte-identical `board.json`, `data.js` and `dossier.json`.
-- Dossier 657,825 bytes (cap 1.5 MiB); its text is 39,152 bytes (cap 65,536), so the judge reads the whole dashboard source; three screenshots, each under 512 KiB.
-- The dashboard was rendered in headless Chromium and the three screenshots were inspected: the board (with spotlight), a detail view (Steakhouse Financial, rank 1, farm summary "$225 capital · hold 30 days" matching its steps) and a filtered view (RWA, 15 rows).
+- Dossier 723,241 bytes (cap 1.5 MiB); its text is 31,944 characters (cap 65,536), so the judge reads the whole dashboard source; three screenshots, each under 512 KiB.
+- The dashboard was rendered in headless Chromium and the three screenshots were inspected: the board with ranks 1–5 in the first screen, a detail view (Steakhouse Financial, rank 1, recompute check whole, farm summary "$225 capital · hold 30 days" and steps 1–2 visible) and a filtered view (RWA, 15 of 200, six rows visible).
 
 ## Risks
 

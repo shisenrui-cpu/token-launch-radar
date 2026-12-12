@@ -1,7 +1,7 @@
 /* Token Radar dashboard. Reads window.RADAR (written beside dashboard/ by main.ts)
-   and renders the ranked board, the Top 10 spotlight, filters, sorting, per-protocol
-   detail with a recomputation check and a multiplier breakdown, the live-token list
-   and the model notes. No network. */
+   and renders the ranked board first, then filters, sorting, per-protocol detail with
+   a recomputation check and farm plan, the live-token list and the model notes.
+   No network. */
 (function () {
   'use strict';
 
@@ -82,41 +82,6 @@
     $('stat-board').textContent = String(DATA.board_size || ROWS.length);
     $('stat-early').textContent = String(DATA.early_size || 0);
     $('stat-live').textContent = String(DATA.live_size || LIVE.length);
-  }
-  function renderSpotlight() {
-    var grid = $('spot-grid');
-    if (!grid || ROWS.length === 0) return;
-    grid.textContent = '';
-    var top = ROWS.slice(0, 10);
-    var maxVal = top[0].implied_value_usd || 1;
-    top.forEach(function (row) {
-      var cell = document.createElement('div');
-      cell.className = 'spot-row';
-      var badge = document.createElement('span');
-      badge.className = 'spot-badge' + (row.rank <= 3 ? ' rank-' + row.rank : '');
-      badge.textContent = String(row.rank);
-      var id = document.createElement('span');
-      id.className = 'spot-id';
-      var nm = document.createElement('span');
-      nm.className = 'spot-name';
-      nm.textContent = row.name;
-      var ct = document.createElement('span');
-      ct.className = 'spot-cat';
-      ct.textContent = catOf(row);
-      id.appendChild(nm); id.appendChild(ct);
-      var wrap = document.createElement('div');
-      wrap.className = 'spot-bar-wrap';
-      var fill = document.createElement('div');
-      fill.className = 'spot-bar-fill';
-      fill.style.width = Math.min(100, Math.max(0, row.implied_value_usd / maxVal * 100)).toFixed(1) + '%';
-      wrap.appendChild(fill);
-      var val = document.createElement('span');
-      val.className = 'spot-val';
-      val.textContent = fmtUsd(row.implied_value_usd);
-      cell.appendChild(badge); cell.appendChild(id); cell.appendChild(wrap); cell.appendChild(val);
-      cell.addEventListener('click', function () { openDetail(row.slug); });
-      grid.appendChild(cell);
-    });
   }
   function renderMultiples() {
     var mults = MODEL.category_multiples || {};
@@ -296,30 +261,9 @@
     tr.appendChild(td1); tr.appendChild(td2);
     return tr;
   }
-  /* Visual build-up of the implied value. Each factor's bar is scaled to its own ceiling,
-   * taken from the model's constants, so the picture stays honest if the constants move:
-   * TVL to the largest TVL on the board, the category multiple to its cap, the growth
-   * multiplier to its ceiling, the maturity multiplier to its ceiling. */
-  function updateFactorBars(row) {
-    var m = MODEL;
-    var maxTvl = 1;
-    ROWS.forEach(function (r) { if (r.tvl_usd && r.tvl_usd > maxTvl) maxTvl = r.tvl_usd; });
-    var growthCeil = 1 + (m.growth_cap / 100) * m.growth_weight;
-    var maturityCeil = m.maturity_floor + m.maturity_range;
-    function setBar(fillId, valId, value, scale, fmt) {
-      var pct = Math.min(100, Math.max(0, (value || 0) / scale * 100));
-      $(fillId).style.width = pct.toFixed(1) + '%';
-      $(valId).textContent = fmt(value);
-    }
-    setBar('fb-tvl-fill', 'fb-tvl-val', row.tvl_usd, maxTvl, fmtUsd);
-    setBar('fb-base-fill', 'fb-base-val', row.base_multiple, m.multiple_cap, fmtMult);
-    setBar('fb-growth-fill', 'fb-growth-val', row.growth_multiplier, growthCeil, fmtMult);
-    setBar('fb-mat-fill', 'fb-mat-val', row.maturity_multiplier, maturityCeil, fmtMult);
-    $('fb-implied-val').textContent = fmtUsdFull(row.implied_value_usd);
-    $('fb-scale').textContent = 'Bars are scaled per factor: TVL to the largest TVL on the board (' +
-      fmtUsd(maxTvl) + '), the category multiple to its ' + fmtMult(m.multiple_cap) +
-      ' cap, the growth multiplier to its ' + fmtMult(growthCeil) +
-      ' ceiling, the maturity multiplier to its ' + fmtMult(maturityCeil) + ' ceiling.';
+  /* One-line farm summary above the steps: capital and hold period, computed by the
+   * same tier/age logic that wrote the steps, so the line and the steps always agree. */
+  function updateFarmSummary(row) {
     var summary = $('farm-summary');
     var fs = row.farm_summary;
     if (fs && typeof fs.capital_usd === 'number' && typeof fs.hold_days === 'number') {
@@ -353,7 +297,7 @@
     body.appendChild(breakdownRow('Implied value (board)', fmtUsdFull(row.implied_value_usd)));
     var again = recompute(row);
     body.appendChild(breakdownRow('Implied value (recomputed here)', fmtUsdFull(again)));
-    updateFactorBars(row);
+    updateFarmSummary(row);
     var check = $('recheck');
     if (again === row.implied_value_usd) {
       check.className = 'recheck ok';
@@ -432,7 +376,6 @@
   /* ---------- init ---------- */
   parseHash();
   renderMeta();
-  renderSpotlight();
   buildCategoryOptions();
   renderMultiples();
   $('q').value = state.q;
